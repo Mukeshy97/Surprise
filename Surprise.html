@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Surprise ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+    body { margin:0; font-family:'Poppins',sans-serif; background: linear-gradient(135deg,#ffdde1,#ee9ca7); overflow-x:hidden; }
+    
+    /* Falling Elements */
+    .element-fall { position: fixed; top: -20px; font-size: 22px; pointer-events: none; z-index: 999; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+    #gameScreen { height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position: relative; z-index: 10; }
+    .game-text { font-family:'Great Vibes',cursive; font-size:45px; color:#b30059; z-index: 5; pointer-events: none; padding: 20px;}
+    
+    .balloon { 
+        position: absolute; bottom: -150px; width: 100px; height: 125px; 
+        border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%; 
+        cursor: pointer; animation: floatUp 8s linear forwards; z-index: 100;
+        box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2);
+    }
+    .balloon::after { content: ''; position: absolute; bottom: -40px; left: 50%; width: 2px; height: 40px; background: rgba(0,0,0,0.2); }
+    @keyframes floatUp { to { transform: translateY(-130vh); } }
+
+    #proposal { height:100vh; display:none; flex-direction:column; justify-content:center; align-items:center; text-align:center; position: relative; width: 100%; }
+    .btn-wrapper { display: flex; gap: 40px; margin-top: 30px; position: relative; min-width: 300px; height: 100px; justify-content: center; align-items: center; }
+    button { padding:15px 40px; font-size:18px; border:none; border-radius:30px; cursor:pointer; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .yes { background:#ff3366; color:#fff; z-index: 10; }
+    .no { background:#fff; color:#ff3366; border: 2px solid #ff3366; position: relative; z-index: 20; }
+    #destiny { margin-top: 20px; color: #b30059; font-weight: 600; min-height: 60px; padding: 0 20px; transition: all 0.3s ease;}
+
+    #memory { display:none; min-height:100vh; padding:40px 10px; text-align:center; background: linear-gradient(135deg,#ffdde1,#ee9ca7); }
+    
+    .slider-wrap { width: 95%; max-width: 450px; margin: 30px auto; position: relative; overflow: hidden; border-radius: 20px; border: 8px solid white; box-shadow: 0 25px 50px rgba(0,0,0,0.3); cursor: pointer; }
+    .slider { display: flex; transition: 0.4s ease; }
+    .slider img { width: 100%; height: 550px; object-fit: cover; flex-shrink: 0; }
+    .status-bars { position: absolute; top: 15px; left: 0; right: 0; display: flex; gap: 5px; padding: 0 15px; z-index: 10; }
+    .s-bar { height: 3px; background: rgba(255,255,255,0.3); flex: 1; border-radius: 10px; }
+    .s-bar.active { background: #fff; }
+
+    /* Glass-morphism Memory Cards */
+    .memory-card { 
+        display: flex; align-items: center; justify-content: center; 
+        max-width: 900px; margin: 80px auto; gap: 40px; padding: 40px; 
+        background: rgba(255, 255, 255, 0.2); 
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        opacity: 0; transform: translateY(40px); transition: 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67); 
+        flex-wrap: wrap; 
+    }
+    .memory-card.reveal { opacity: 1; transform: translateY(0); }
+    .memory-card.rev { flex-direction: row-reverse; }
+
+    /* Photo Frame with Realistic Depth */
+    .pin-frame { 
+        background: white; padding: 12px 12px 65px 12px; 
+        box-shadow: 0 15px 35px rgba(0,0,0,0.25), 0 5px 10px rgba(0,0,0,0.1); 
+        position: relative; transform: rotate(-2deg); width: 280px; flex-shrink: 0; 
+        transition: transform 0.5s ease;
+    }
+    .pin-frame:hover { transform: rotate(0deg) scale(1.02); }
+    .pin-frame::before { content: '📌'; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
+    
+    /* Interactive Discovery Blur */
+    .pin-frame img { 
+        width: 100%; height: 300px; object-fit: cover; border-radius: 2px; 
+        filter: blur(10px); transition: filter 1.5s ease;
+    }
+    .memory-card.reveal img { filter: blur(0); }
+    
+    .pin-caption { position: absolute; bottom: 15px; left: 0; right: 0; font-family: 'Dancing Script', cursive; font-size: 24px; font-weight: bold; color: #b30059; }
+
+    .comment { flex: 1; min-width: 300px; font-family: 'Dancing Script', cursive; font-size: 30px; color: #b30059; line-height: 1.6; text-align: left; text-shadow: 1px 1px 1px rgba(255,255,255,0.5); }
+
+    .video-card { width: 95%; max-width: 850px; margin: 50px auto; border-radius: 30px; overflow: hidden; border: 12px solid white; box-shadow: 0 30px 70px rgba(0,0,0,0.35); line-height: 0; background: #000; }
+    video { width: 100%; height: auto; display: block; }
+
+    #hiddenContent { display: none; margin-top: 50px; opacity: 0; transition: 2s ease; }
+
+    .timer-flex { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+    .t-unit { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); color: #b30059; padding: 20px; border-radius: 20px; min-width: 90px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    .t-num { font-size: 38px; font-weight: 700; display: block; margin-bottom: 5px; }
+
+    /* Glowing Deep Animation */
+    .diwali-deep-row { font-size: 60px; margin: 20px 0; display: flex; justify-content: center; gap: 10px; }
+    .deep-item { animation: flicker 1.5s infinite alternate; filter: drop-shadow(0 0 5px rgba(255,165,0,0.4)); }
+    @keyframes flicker { 
+        from { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,165,0,0.6)); } 
+        to { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(255,69,0,0.9)); } 
+    }
+
+    @media (max-width: 768px) {
+        .memory-card { flex-direction: column; text-align: center; padding: 25px; }
+        .memory-card.rev { flex-direction: column; }
+        .comment { text-align: center; width: 100%; font-size: 26px; }
+    }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop><source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg"></audio>
+<audio id="popSound"><source src="https://www.myinstants.com/media/sounds/pop_original.mp3" type="audio/mpeg"></audio>
+
+<div id="gameScreen">
+    <div class="game-text">Hey Priyanka,<br>Pop 5 balloons for a surprise... ❤️</div>
+    <div id="popCount" style="color: #b30059; font-weight: bold; font-size: 24px;">0 / 5</div>
+</div>
+
+<div id="proposal">
+    <h1 style="font-family:'Great Vibes'; font-size: 60px; color:#b30059; margin:0">Priyanka... ❤️</h1>
+    <h1 style="color: #444;">Will you be my Valentine? 💍</h1>
+    <div class="btn-wrapper">
+        <button class="yes" onclick="celebrateYes()">YES ❤️</button>
+        <button class="no" id="noBtn">NO 😏</button>
+    </div>
+    <div id="destiny"></div>
+</div>
+
+<div id="memory">
+    <h2 style="font-family:'Great Vibes'; font-size:55px; color:#b30059; margin-bottom: 40px;">Our Forever Begins...</h2>
+
+    <div class="slider-wrap" id="sliderContainer">
+        <div class="status-bars" id="statusBar"></div>
+        <div class="slider" id="slider">
+            <img src="https://i.postimg.cc/MK1XjdfX/IMG-0500.jpg">
+            <img src="https://i.postimg.cc/TP1RQ91S/IMG-0466.jpg">
+            <img src="https://i.postimg.cc/FHR5QKvs/IMG-1027.jpg">
+            <img src="https://i.postimg.cc/zXx6p1hr/IMG-0534.jpg">
+            <img src="https://www.dropbox.com/scl/fi/kumj52x4j4ylqcrxznjbl/267A3973.jpg?rlkey=z01l75thfi831ajfhae418uss&st=qczo6dd9&raw=1">
+            <img src="https://www.dropbox.com/scl/fi/0psbfj3h0l4m3otkfinqj/267A3976.jpg?rlkey=q8x54v9fzvjdaai8cksk621c9&st=izg2a3fw&raw=1">
+        </div>
+    </div>
+
+    <div class="memory-card" data-text="The moment I saw you, I knew you were the one. ❤️">
+        <div class="pin-frame">
+            <img src="https://i.postimg.cc/MK1XjdfX/IMG-0500.jpg">
+            <div class="pin-caption">Blessings</div>
+        </div>
+        <div class="comment"></div>
+    </div>
+
+    <div class="memory-card rev" data-text="Hand in hand, for endless forever. 💍">
+        <div class="pin-frame" style="transform: rotate(2deg);">
+            <img src="https://i.postimg.cc/FHR5QKvs/IMG-1027.jpg">
+            <div class="pin-caption">Forever ♾️</div>
+        </div>
+        <div class="comment"></div>
+    </div>
+
+    <div class="memory-card" data-text="In a world full of people, my eyes will always find you. You are my greatest adventure. ✨">
+        <div class="pin-frame">
+            <img src="https://www.dropbox.com/scl/fi/0psbfj3h0l4m3otkfinqj/267A3976.jpg?rlkey=q8x54v9fzvjdaai8cksk621c9&st=izg2a3fw&raw=1">
+            <div class="pin-caption">Soulmates</div>
+        </div>
+        <div class="comment"></div>
+    </div>
+
+    <div id="videoTriggerSection">
+        <div id="videoCountdown" style="font-size: 80px; color: white; height: 100px;"></div>
+        <div class="video-card" id="vCard" style="display:none;">
+            <video id="finalVideo" controls playsinline>
+                <source src="https://www.dropbox.com/scl/fi/bo3oxf1f8b38t2y9byioz/videoplayback.1771005243725.publer.com-3.mp4?rlkey=9hz4yoi7qvrwt2dfli7p4yaem&st=hwi1o08v&raw=1" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <div id="hiddenContent">
+        <div class="video-card">
+            <video id="secondVideo" controls playsinline>
+                <source src="https://www.dropbox.com/scl/fi/bo7xpot4ldywun9sxqrkr/VID-20251026-WA0000.mp4?rlkey=8nus28pkq54zkm10m7sy07pyy&st=dfzmz7s4&raw=1" type="video/mp4">
+            </video>
+        </div>
+        
+        <div class="timer-flex">
+            <div class="t-unit"><span class="t-num" id="d">00</span><span>Days</span></div>
+            <div class="t-unit"><span class="t-num" id="h">00</span><span>Hours</span></div>
+            <div class="t-unit"><span class="t-num" id="m">00</span><span>Mins</span></div>
+            <div class="t-unit"><span class="t-num" id="s">00</span><span>Secs</span></div>
+        </div>
+        <div class="diwali-deep-row">
+            <span class="deep-item">🪔</span>
+            <span class="deep-item">🪔</span>
+            <span class="deep-item">🪔</span>
+            <span class="deep-item">🪔</span>
+            <span class="deep-item">🪔</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Falling Elements (🍁 and ❤️)
+    function createFallingElement() {
+        const h = document.createElement('div');
+        const items = ['🍁', '❤️'];
+        h.innerHTML = items[Math.floor(Math.random() * items.length)];
+        h.className = 'element-fall';
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.animationDuration = Math.random() * 3 + 2 + 's';
+        h.style.opacity = Math.random();
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 5000);
+    }
+    setInterval(createFallingElement, 300);
+
+    let score = 0;
+    const balloonColors = ['#ff4d6d', '#ff758f', '#c9184a'];
+    function createBalloon() {
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        b.style.background = balloonColors[Math.floor(Math.random()*3)];
+        b.style.left = Math.random() * (window.innerWidth - 130) + 'px';
+        b.onpointerdown = function(e) {
+            e.preventDefault();
+            document.getElementById('popSound').currentTime = 0;
+            document.getElementById('popSound').play();
+            score++;
+            document.getElementById('popCount').innerText = score + " / 5";
+            this.remove();
+            if(score === 5) {
+                document.getElementById('gameScreen').style.display = 'none';
+                document.getElementById('proposal').style.display = 'flex';
+            }
+        };
+        document.getElementById('gameScreen').appendChild(b);
+        setTimeout(() => b.remove(), 8000);
+    }
+    setInterval(createBalloon, 800);
+
+    let noCount = 0;
+    const noBtn = document.getElementById('noBtn');
+    const destiny = document.getElementById('destiny');
+    const msgs = ["Please 🙏", "Request 🙏", "Please na Motkiii...."];
+    function moveNo() {
+        if (noCount < 3) {
+            destiny.innerText = msgs[noCount];
+            noCount++;
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+            noBtn.style.top = Math.random() * (window.innerHeight - 100) + 'px';
+        } else {
+            destiny.innerText = "Nice try Priyanka… but destiny already decided 💍❤️";
+            noBtn.style.display = "none";
+        }
+    }
+    noBtn.onmouseover = moveNo;
+    noBtn.onclick = (e) => { e.preventDefault(); moveNo(); };
+
+    function celebrateYes() {
+        confetti({ particleCount: 150, spread: 70 });
+        document.getElementById('bgMusic').play();
+        destiny.style.fontSize = "32px";
+        destiny.innerHTML = "Yeahhh she said YES!! 😍";
+        noBtn.style.display = "none";
+
+        setTimeout(() => {
+            document.getElementById('proposal').style.display = 'none';
+            document.getElementById('memory').style.display = 'block';
+            document.body.style.overflowY = 'auto';
+            initSlider();
+            initScrollEffects();
+            startClock();
+        }, 2000);
+    }
+
+    function initSlider() {
+        const slider = document.getElementById('slider');
+        const bar = document.getElementById('statusBar');
+        if (bar.innerHTML !== "") return;
+        let current = 0;
+        for(let i=0; i<6; i++) bar.innerHTML += `<div class="s-bar ${i===0?'active':''}"></div>`;
+        const bars = document.querySelectorAll('.s-bar');
+        slider.parentElement.onclick = (e) => {
+            const rect = slider.parentElement.getBoundingClientRect();
+            if(e.clientX - rect.left > rect.width/2) current = (current + 1) % 6;
+            else current = (current - 1 + 6) % 6;
+            slider.style.transform = `translateX(-${current * 100}%)`;
+            bars.forEach((b, i) => b.classList.toggle('active', i === current));
+        };
+    }
+
+    function initScrollEffects() {
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal');
+                    if (entry.target.classList.contains('memory-card')) {
+                        typeText(entry.target.querySelector('.comment'), entry.target.dataset.text);
+                    }
+                    if (entry.target.id === 'videoTriggerSection') startVideoCountdown();
+                }
+            });
+        }, { threshold: 0.35 });
+        document.querySelectorAll('.memory-card, #videoTriggerSection').forEach(el => obs.observe(el));
+    }
+
+    function typeText(el, text, speed = 50) {
+        if (el.innerHTML !== "") return;
+        let i = 0;
+        function play() { if (i < text.length) { el.innerHTML += text.charAt(i); i++; setTimeout(play, speed); } }
+        play();
+    }
+
+    function startVideoCountdown() {
+        const cd = document.getElementById('videoCountdown');
+        if (cd.dataset.done) return;
+        cd.dataset.done = "true";
+        let count = 3;
+        let timer = setInterval(() => {
+            cd.innerText = count;
+            if(count === 0) {
+                clearInterval(timer);
+                cd.style.display = 'none';
+                document.getElementById('vCard').style.display = 'block';
+                document.getElementById('bgMusic').pause();
+                const v = document.getElementById('finalVideo');
+                v.play();
+                v.onended = () => {
+                    document.getElementById('hiddenContent').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('hiddenContent').style.opacity = '1';
+                        document.getElementById('secondVideo').play();
+                    }, 500);
+                };
+            }
+            count--;
+        }, 1000);
+    }
+
+    function startClock(){
+        const target = new Date(new Date().getFullYear(), 4, 8).getTime(); 
+        setInterval(()=>{
+            const diff = target - new Date().getTime();
+            if (diff < 0) return;
+            document.getElementById('d').innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('h').innerText = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+            document.getElementById('m').innerText = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
+            document.getElementById('s').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        }, 1000);
+    }
+</script>
+</body>
+</html>
+j
